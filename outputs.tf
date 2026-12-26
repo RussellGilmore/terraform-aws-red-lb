@@ -14,7 +14,7 @@ output "lb_zone_id" {
 }
 
 output "security_group_id" {
-  description = "Ingress rules for the load balancer's security group. Each rule admits traffic from cidr_blocks, security_groups (source security group IDs), or both."
+  description = "ID of the load balancer's security group. Reference it in target security groups to admit traffic only from the load balancer."
   value       = aws_security_group.lb.id
 }
 

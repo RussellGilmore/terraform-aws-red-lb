@@ -12,6 +12,11 @@ resource "aws_acm_certificate" "this" {
   subject_alternative_names = var.certificate_alternative_names
   validation_method         = "DNS"
 
+  # ECDSA P-256: 128-bit security strength (RSA-2048 gives 112), smaller and
+  # faster in the TLS handshake, and supported by every modern client. Not
+  # configurable; bring your own certificate via certificate_arn instead.
+  key_algorithm = "EC_prime256v1" # gitleaks:allow
+
   tags = merge(
     local.tags,
     { Name = var.certificate_domain_name },

@@ -16,7 +16,11 @@ optional public DNS and ACM certificate.
   attaching targets elsewhere (e.g. an Auto Scaling group)
 - Listeners that forward to a target group or, on ALB HTTP listeners, redirect
   to HTTPS
-- TLS 1.3 security policy by default on HTTPS/TLS listeners
+- Post-quantum TLS on every HTTPS/TLS listener: AWS's hybrid ML-KEM policy
+  (`ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`), TLS 1.3 with a restricted TLS
+  1.2 fallback. Not configurable.
+- Module-created certificates use ECDSA P-256; bring your own via
+  `certificate_arn` for anything else
 - ALB hardening: invalid header fields are dropped
 - Optional public ACM certificate for ALBs, DNS-validated in Route53
 - Optional Route53 alias records
@@ -118,6 +122,14 @@ module "alb" {
   target group whose targets don't cover every AZ the NLB is in.
 - **Egress:** the security group only allows traffic to the target groups' ports
   in the VPC CIDR. Set `target_cidr_blocks` for IP targets elsewhere.
+- **TLS policy:** every HTTPS and TLS listener uses
+  `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`, which protects traffic against
+  "harvest now, decrypt later" attacks with hybrid post-quantum key exchange. It
+  isn't configurable; new module versions adopt newer AWS policies as they're
+  released.
+- **Certificates:** the module-created certificate is ECDSA P-256. To use a
+  different certificate (e.g. RSA for very old clients), request or import it
+  yourself and pass its ARN as the listener's `certificate_arn`.
 
 <!-- prettier-ignore-start -->
 <!-- BEGIN_TF_DOCS -->
@@ -193,7 +205,7 @@ No modules.
 | <a name="output_lb_dns_name"></a> [lb\_dns\_name](#output\_lb\_dns\_name) | AWS-assigned DNS name of the load balancer. |
 | <a name="output_lb_zone_id"></a> [lb\_zone\_id](#output\_lb\_zone\_id) | Route53 zone ID of the load balancer, for alias records created outside the module. |
 | <a name="output_listener_arns"></a> [listener\_arns](#output\_listener\_arns) | Listener ARNs, keyed like var.listeners. |
-| <a name="output_security_group_id"></a> [security\_group\_id](#output\_security\_group\_id) | Ingress rules for the load balancer's security group. Each rule admits traffic from cidr\_blocks, security\_groups (source security group IDs), or both. |
+| <a name="output_security_group_id"></a> [security\_group\_id](#output\_security\_group\_id) | ID of the load balancer's security group. Reference it in target security groups to admit traffic only from the load balancer. |
 | <a name="output_target_group_arns"></a> [target\_group\_arns](#output\_target\_group\_arns) | Target group ARNs, keyed like var.target\_groups. Use these to attach targets outside the module. |
 <!-- END_TF_DOCS -->
 <!-- prettier-ignore-end -->
