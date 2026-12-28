@@ -11,7 +11,8 @@ resource "aws_lb_listener" "this" {
     null
   ) : null
 
-  ssl_policy = contains(["HTTPS", "TLS"], each.value.protocol) ? coalesce(each.value.ssl_policy, var.default_ssl_policy) : null
+  # HTTPS/TLS only: the module's fixed post-quantum policy (see locals.tf).
+  ssl_policy = contains(["HTTPS", "TLS"], each.value.protocol) ? local.ssl_policy : null
 
   default_action {
     type             = each.value.redirect_to_https ? "redirect" : "forward"

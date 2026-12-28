@@ -74,12 +74,6 @@ variable "idle_timeout" {
   default     = 60
 }
 
-variable "default_ssl_policy" {
-  description = "TLS security policy for HTTPS and TLS listeners that don't set their own ssl_policy."
-  type        = string
-  default     = "ELBSecurityPolicy-TLS13-1-2-2021-06"
-}
-
 variable "access_logs" {
   description = "Write access logs to this S3 bucket (with an optional key prefix). Off when null. The bucket's policy must allow Elastic Load Balancing to write to it."
   type = object({
@@ -193,7 +187,8 @@ variable "listeners" {
     Listeners, keyed by a short static name. Each either forwards to a target
     group (target_group = its key) or, on an ALB HTTP listener, redirects to
     HTTPS (redirect_to_https = true). HTTPS and TLS listeners need a
-    certificate: certificate_arn, or the module-created certificate (ALB only).
+    certificate: certificate_arn, or the module-created certificate (ALB only),
+    and always use the module's post-quantum TLS policy.
   EOT
   type = map(object({
     port              = number
@@ -201,7 +196,6 @@ variable "listeners" {
     target_group      = optional(string)
     redirect_to_https = optional(bool, false)
     certificate_arn   = optional(string)
-    ssl_policy        = optional(string)
   }))
   default = {}
 
