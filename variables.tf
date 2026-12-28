@@ -261,7 +261,7 @@ variable "create_certificate" {
 }
 
 variable "certificate_domain_name" {
-  description = "Primary domain for the created certificate (e.g. app.example.com)."
+  description = "Primary domain for the created certificate (e.g. app.example.com or *.example.com). Must be apex_domain or a name under it, since validation records are created in its hosted zone."
   type        = string
   default     = ""
 
@@ -269,12 +269,29 @@ variable "certificate_domain_name" {
     condition     = !var.create_certificate || var.certificate_domain_name != ""
     error_message = "certificate_domain_name is required when create_certificate is true."
   }
+
+  validation {
+    condition = !var.create_certificate || var.certificate_domain_name == "" || (
+      lower(trimprefix(trimsuffix(var.certificate_domain_name, "."), "*.")) == lower(trimsuffix(var.apex_domain, ".")) ||
+      endswith(lower(trimprefix(trimsuffix(var.certificate_domain_name, "."), "*.")), ".${lower(trimsuffix(var.apex_domain, "."))}")
+    )
+    error_message = "certificate_domain_name must be apex_domain or a name under it (e.g. app.example.com or *.example.com for example.com)."
+  }
 }
 
 variable "certificate_alternative_names" {
-  description = "Additional domains (SANs) for the created certificate."
+  description = "Additional domains (SANs) for the created certificate. Each must be apex_domain or a name under it."
   type        = list(string)
   default     = []
+
+  validation {
+    condition = !var.create_certificate || alltrue([
+      for n in var.certificate_alternative_names :
+      lower(trimprefix(trimsuffix(n, "."), "*.")) == lower(trimsuffix(var.apex_domain, ".")) ||
+      endswith(lower(trimprefix(trimsuffix(n, "."), "*.")), ".${lower(trimsuffix(var.apex_domain, "."))}")
+    ])
+    error_message = "Each certificate_alternative_names entry must be apex_domain or a name under it, because its validation record is created in apex_domain's hosted zone."
+  }
 }
 
 ####################################################################################################
@@ -291,9 +308,18 @@ variable "apex_domain" {
 }
 
 variable "dns_records" {
-  description = "FQDNs to create as A-record aliases of the load balancer, in apex_domain's hosted zone."
+  description = "FQDNs to create as A-record aliases of the load balancer, in apex_domain's hosted zone. Each must be apex_domain or a name under it."
   type        = list(string)
   default     = []
+
+  validation {
+    condition = alltrue([
+      for n in var.dns_records :
+      lower(trimprefix(trimsuffix(n, "."), "*.")) == lower(trimsuffix(var.apex_domain, ".")) ||
+      endswith(lower(trimprefix(trimsuffix(n, "."), "*.")), ".${lower(trimsuffix(var.apex_domain, "."))}")
+    ])
+    error_message = "Each dns_records entry must be apex_domain or a name under it (e.g. app.example.com for example.com)."
+  }
 }
 
 variable "dns_evaluate_target_health" {
