@@ -112,9 +112,11 @@ module "alb" {
 
 ## Notes
 
-- **Names:** target groups are named `<lb_name>-<key>`, and AWS limits load
-  balancer and target group names to 32 characters. Validation checks this at
-  plan time.
+- **Names:** target groups are named `<lb_name>-<key>-<6-character hash>`. The
+  hash covers the settings AWS can't change in place (port, protocol, target
+  type and VPC), so changing one creates a new target group before the old one
+  is removed. AWS limits names to 32 characters, so `<lb_name>-<key>` must be at
+  most 25; validation checks this at plan time.
 - **Client IPs:** NLB instance targets preserve client IPs by default. Target
   security groups should reference the load balancer's security group
   (`security_group_id`) rather than allowing the internet.
