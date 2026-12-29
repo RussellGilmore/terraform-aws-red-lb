@@ -35,7 +35,7 @@ CIDRs, so they are never directly reachable on the forwarded ports.
 
 ```hcl
 module "nlb" {
-  source = "git::https://github.com/RussellGilmore/terraform-aws-red-lb.git?ref=v1.0.0"
+  source = "git::https://github.com/RussellGilmore/terraform-aws-red-lb.git?ref=v2.0.0"
 
   project_name       = "my-project"
   lb_name            = "my-nlb"
@@ -64,7 +64,7 @@ module "nlb" {
 }
 
 module "worker" {
-  source = "git::https://github.com/RussellGilmore/terraform-aws-red-instance.git?ref=v2.5.0"
+  source = "git::https://github.com/RussellGilmore/terraform-aws-red-instance.git?ref=v3.0.0"
   # ...
   ingress_rules = [
     { description = "HTTPS from the NLB", from_port = 443, to_port = 443, protocol = "tcp", security_groups = [module.nlb.security_group_id] },
@@ -76,7 +76,7 @@ module "worker" {
 
 ```hcl
 module "alb" {
-  source = "git::https://github.com/RussellGilmore/terraform-aws-red-lb.git?ref=v1.0.0"
+  source = "git::https://github.com/RussellGilmore/terraform-aws-red-lb.git?ref=v2.0.0"
 
   project_name       = "my-project"
   lb_name            = "my-alb"

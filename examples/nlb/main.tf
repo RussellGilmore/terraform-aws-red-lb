@@ -49,7 +49,7 @@ module "network" {
 
 # A target serving a known page on 8080, reachable only through the NLB.
 module "target" {
-  source = "git::https://github.com/RussellGilmore/terraform-aws-red-instance.git?ref=v2.5.0"
+  source = "git::https://github.com/RussellGilmore/terraform-aws-red-instance.git?ref=v3.0.0"
 
   project_name  = var.project_name
   instance_name = var.instance_name
