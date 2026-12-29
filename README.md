@@ -51,7 +51,7 @@ module "nlb" {
     https = {
       port     = 443
       protocol = "TCP"
-      targets  = { for k, m in module.workers : k => { id = m.instance_id } }
+      targets  = { worker = { id = module.worker.instance_id } }
     }
   }
 
