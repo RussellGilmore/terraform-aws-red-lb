@@ -290,8 +290,8 @@ variable "apex_domain" {
   default     = ""
 
   validation {
-    condition     = var.apex_domain != "" || (!var.create_certificate && length(var.dns_records) == 0)
-    error_message = "apex_domain is required when create_certificate is true or dns_records is set."
+    condition     = var.apex_domain != "" || !var.create_certificate
+    error_message = "apex_domain is required when create_certificate is true."
   }
 }
 
@@ -299,6 +299,11 @@ variable "dns_records" {
   description = "FQDNs to create as A-record aliases of the load balancer, in apex_domain's hosted zone. Each must be apex_domain or a name under it."
   type        = list(string)
   default     = []
+
+  validation {
+    condition     = length(var.dns_records) == 0 || var.apex_domain != ""
+    error_message = "apex_domain is required when dns_records is set."
+  }
 
   validation {
     condition = alltrue([
