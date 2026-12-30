@@ -22,7 +22,8 @@ optional public DNS and ACM certificate.
 - Module-created certificates use ECDSA P-256; bring your own via
   `certificate_arn` for anything else
 - ALB hardening: invalid header fields are dropped
-- Optional public ACM certificate for ALBs, DNS-validated in Route53
+- Optional public ACM certificate, DNS-validated in Route53, for ALB HTTPS and
+  NLB TLS listeners
 - Optional Route53 alias records
 - Optional access logs to an existing S3 bucket (off by default)
 
@@ -179,7 +180,7 @@ No modules.
 | <a name="input_apex_domain"></a> [apex\_domain](#input\_apex\_domain) | Apex domain of the public Route53 hosted zone used for dns\_records and certificate validation. | `string` | `""` | no |
 | <a name="input_certificate_alternative_names"></a> [certificate\_alternative\_names](#input\_certificate\_alternative\_names) | Additional domains (SANs) for the created certificate. Each must be apex\_domain or a name under it. | `list(string)` | `[]` | no |
 | <a name="input_certificate_domain_name"></a> [certificate\_domain\_name](#input\_certificate\_domain\_name) | Primary domain for the created certificate (e.g. app.example.com or *.example.com). Must be apex\_domain or a name under it, since validation records are created in its hosted zone. | `string` | `""` | no |
-| <a name="input_create_certificate"></a> [create\_certificate](#input\_create\_certificate) | ALB only: create a public ACM certificate, DNS-validated in apex\_domain's hosted zone. HTTPS listeners without their own certificate\_arn use it. | `bool` | `false` | no |
+| <a name="input_create_certificate"></a> [create\_certificate](#input\_create\_certificate) | Create a public ACM certificate, DNS-validated in apex\_domain's hosted zone. HTTPS (ALB) and TLS (NLB) listeners without their own certificate\_arn use it. | `bool` | `false` | no |
 | <a name="input_dns_evaluate_target_health"></a> [dns\_evaluate\_target\_health](#input\_dns\_evaluate\_target\_health) | Have Route53 evaluate the load balancer's target health for the alias records. | `bool` | `false` | no |
 | <a name="input_dns_records"></a> [dns\_records](#input\_dns\_records) | FQDNs to create as A-record aliases of the load balancer, in apex\_domain's hosted zone. Each must be apex\_domain or a name under it. | `list(string)` | `[]` | no |
 | <a name="input_enable_cross_zone_load_balancing"></a> [enable\_cross\_zone\_load\_balancing](#input\_enable\_cross\_zone\_load\_balancing) | NLB only: load-balance across all registered targets in all AZs by default. ALBs always load-balance across zones. Target groups can override this with cross\_zone. | `bool` | `false` | no |
@@ -188,7 +189,7 @@ No modules.
 | <a name="input_ingress_rules"></a> [ingress\_rules](#input\_ingress\_rules) | Ingress rules for the load balancer's security group. Each rule admits traffic from cidr\_blocks, security\_groups (source security group IDs), or both. | <pre>list(object({<br/>    description     = string<br/>    from_port       = number<br/>    to_port         = number<br/>    protocol        = string<br/>    cidr_blocks     = optional(list(string), [])<br/>    security_groups = optional(list(string), [])<br/>  }))</pre> | `[]` | no |
 | <a name="input_internal"></a> [internal](#input\_internal) | Create an internal load balancer instead of an internet-facing one. | `bool` | `false` | no |
 | <a name="input_lb_name"></a> [lb\_name](#input\_lb\_name) | Name of the load balancer. Also prefixes target group and security group names. Letters, digits and hyphens; at most 32 characters. | `string` | n/a | yes |
-| <a name="input_listeners"></a> [listeners](#input\_listeners) | Listeners, keyed by a short static name. Each either forwards to a target<br/>group (target\_group = its key) or, on an ALB HTTP listener, redirects to<br/>HTTPS (redirect\_to\_https = true). HTTPS and TLS listeners need a<br/>certificate: certificate\_arn, or the module-created certificate (ALB only),<br/>and always use the module's post-quantum TLS policy. | <pre>map(object({<br/>    port              = number<br/>    protocol          = string<br/>    target_group      = optional(string)<br/>    redirect_to_https = optional(bool, false)<br/>    certificate_arn   = optional(string)<br/>  }))</pre> | `{}` | no |
+| <a name="input_listeners"></a> [listeners](#input\_listeners) | Listeners, keyed by a short static name. Each either forwards to a target<br/>group (target\_group = its key) or, on an ALB HTTP listener, redirects to<br/>HTTPS (redirect\_to\_https = true). HTTPS and TLS listeners need a<br/>certificate (certificate\_arn, or the module-created one) and always use the<br/>module's post-quantum TLS policy. | <pre>map(object({<br/>    port              = number<br/>    protocol          = string<br/>    target_group      = optional(string)<br/>    redirect_to_https = optional(bool, false)<br/>    certificate_arn   = optional(string)<br/>  }))</pre> | `{}` | no |
 | <a name="input_load_balancer_type"></a> [load\_balancer\_type](#input\_load\_balancer\_type) | Type of load balancer: "network" (NLB) or "application" (ALB). | `string` | n/a | yes |
 | <a name="input_project_name"></a> [project\_name](#input\_project\_name) | Project name used for the Project tag. | `string` | n/a | yes |
 | <a name="input_subnet_ids"></a> [subnet\_ids](#input\_subnet\_ids) | Subnet IDs for the load balancer, one per Availability Zone it should serve. ALBs require at least two. | `list(string)` | n/a | yes |

@@ -187,8 +187,8 @@ variable "listeners" {
     Listeners, keyed by a short static name. Each either forwards to a target
     group (target_group = its key) or, on an ALB HTTP listener, redirects to
     HTTPS (redirect_to_https = true). HTTPS and TLS listeners need a
-    certificate: certificate_arn, or the module-created certificate (ALB only),
-    and always use the module's post-quantum TLS policy.
+    certificate (certificate_arn, or the module-created one) and always use the
+    module's post-quantum TLS policy.
   EOT
   type = map(object({
     port              = number
@@ -234,24 +234,18 @@ variable "listeners" {
   validation {
     condition = alltrue([
       for k, l in var.listeners :
-      !contains(["HTTPS", "TLS"], l.protocol) || l.certificate_arn != null ||
-      (var.create_certificate && var.load_balancer_type == "application")
+      !contains(["HTTPS", "TLS"], l.protocol) || l.certificate_arn != null || var.create_certificate
     ])
-    error_message = "HTTPS and TLS listeners need certificate_arn, or create_certificate = true on an ALB."
+    error_message = "HTTPS and TLS listeners need certificate_arn, or create_certificate = true."
   }
 }
 
 ####################################################################################################
-# Certificate (ALB only)
+# Certificate
 variable "create_certificate" {
-  description = "ALB only: create a public ACM certificate, DNS-validated in apex_domain's hosted zone. HTTPS listeners without their own certificate_arn use it."
+  description = "Create a public ACM certificate, DNS-validated in apex_domain's hosted zone. HTTPS (ALB) and TLS (NLB) listeners without their own certificate_arn use it."
   type        = bool
   default     = false
-
-  validation {
-    condition     = !var.create_certificate || var.load_balancer_type == "application"
-    error_message = "create_certificate is only supported on application load balancers."
-  }
 }
 
 variable "certificate_domain_name" {
